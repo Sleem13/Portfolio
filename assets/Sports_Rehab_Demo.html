@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioRecover | Sports Performance Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #040711;
+            --card: #0a0e1a;
+            --primary: #00f2ff;
+            --secondary: #27c93f;
+            --text: #f8fafc;
+            --border: #1e293b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        html, body { background: var(--bg); color: var(--text); padding: 1rem; height: 100%; width: 100%; overflow: hidden; }
+
+        .container { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 280px 1fr; gap: 1.5rem; height: 100%; min-height: 0; }
+        
+        .profile-sidebar { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 1.5rem; height: 100%; overflow-y: auto; flex-shrink: 0; }
+        .athlete-info h2 { font-size: 1rem; color: var(--primary); }
+        .athlete-info p { color: #94a3b8; font-size: 0.75rem; margin-bottom: 1.5rem; }
+
+        .metric-mini { margin-bottom: 1rem; }
+        .metric-mini label { display: block; font-size: 0.65rem; color: #94a3b8; text-transform: uppercase; margin-bottom: 0.4rem; }
+        .progress-mini { height: 4px; background: #1e293b; border-radius: 10px; overflow: hidden; position: relative; }
+        .progress-mini-fill { height: 100%; background: var(--primary); border-radius: 10px; box-shadow: 0 0 10px var(--primary); }
+
+        .main-content { display: flex; flex-direction: column; gap: 1rem; height: 100%; min-height: 0; }
+        .card-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; flex-shrink: 0; }
+        .m-card { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem; text-align: center; }
+        .m-card .val { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin: 0.25rem 0; }
+        .m-card .lbl { font-size: 0.65rem; color: #94a3b8; text-transform: uppercase; }
+
+        .big-chart { background: var(--card); border: 1px solid var(--border); border-radius: 1.2rem; padding: 1.2rem; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+        .big-chart h3 { font-size: 0.85rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }
+        .big-chart canvas { flex: 1; min-height: 0; width: 100% !important; height: 100% !important; }
+        .status-dot { width: 8px; height: 8px; background: var(--secondary); border-radius: 50%; box-shadow: 0 0 10px var(--secondary); animation: pulse 2s infinite; }
+
+        @keyframes pulse { 0% { opacity: 0.4; } 50% { opacity: 1; } 100% { opacity: 0.4; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <aside class="profile-sidebar">
+            <div style="background: #111827; height: 180px; border-radius: 1rem; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; border: 1px solid var(--primary);">
+                <i class="fas fa-running" style="font-size: 4rem; color: var(--primary); opacity: 0.5;"></i>
+            </div>
+            <div class="athlete-info">
+                <h2>Athlete Profile: #SR-99</h2>
+                <p>Status: Active Recovery • ACL Grade II</p>
+                
+                <div class="metric-mini">
+                    <label>Muscle Activation</label>
+                    <div class="progress-mini"><div class="progress-mini-fill" style="width: 78%;"></div></div>
+                </div>
+                <div class="metric-mini">
+                    <label>Range of Motion</label>
+                    <div class="progress-mini"><div class="progress-mini-fill" style="width: 65%;"></div></div>
+                </div>
+                <div class="metric-mini">
+                    <label>Healing Rate</label>
+                    <div class="progress-mini"><div class="progress-mini-fill" style="width: 92%; background: var(--secondary); box-shadow: 0 0 10px var(--secondary);"></div></div>
+                </div>
+            </div>
+            <div style="font-size: 0.65rem; color: #4b5563; margin-top: 2rem; font-family: monospace;">UUID: 4fb2-a91c-1290-srt</div>
+        </aside>
+
+        <main class="main-content">
+            <div class="card-row">
+                <div class="m-card">
+                    <div class="lbl">Sprint Capacity</div>
+                    <div class="val">84%</div>
+                    <div style="font-size: 0.7rem; color: var(--secondary);">+3.2% vs WK-1</div>
+                </div>
+                <div class="m-card">
+                    <div class="lbl">Knee Flexion</div>
+                    <div class="val">135&deg;</div>
+                    <div style="font-size: 0.7rem; color: #ffbd2e;">Goal: 145&deg;</div>
+                </div>
+                <div class="m-card">
+                    <div class="lbl">Pain Score (VAS)</div>
+                    <div class="val">2/10</div>
+                    <div style="font-size: 0.7rem; color: var(--secondary);">Improving</div>
+                </div>
+            </div>
+
+            <div class="big-chart">
+                <h3><div class="status-dot"></div> Biomechanical Progress Matrix</h3>
+                <canvas id="rehabChart"></canvas>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        new Chart(document.getElementById('rehabChart'), {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+                datasets: [{
+                    label: 'Range of Motion (&deg;)',
+                    data: [85, 95, 105, 120, 130, 135],
+                    borderColor: '#00f2ff',
+                    backgroundColor: 'rgba(0, 242, 255, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: 'Stability Score',
+                    data: [40, 45, 60, 65, 78, 82],
+                    borderColor: '#27c93f',
+                    borderDash: [5, 5],
+                    fill: false,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#94a3b8' } } },
+                scales: {
+                    y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
+                    x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

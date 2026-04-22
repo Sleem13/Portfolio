@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictive Analytics | Patient Outcome Predictor</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #040711;
+            --card: #0a0e1a;
+            --primary: #00f2ff;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+            --danger: #ff5f56;
+            --success: #27c93f;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        html, body { background: var(--bg); color: var(--text); padding: 1rem; height: 100%; width: 100%; overflow: hidden; }
+
+        .app-container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; height: 100%; width: 100%; gap: 1rem; }
+        .header { text-align: center; flex-shrink: 0; }
+        .header h1 { font-size: 1.2rem; color: var(--primary); margin-bottom: 0.2rem; }
+        .header p { color: var(--text-muted); font-size: 0.75rem; }
+
+        .main-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; flex: 1; min-height: 0; }
+        .input-panel, .result-panel { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 1.2rem; display: flex; flex-direction: column; overflow-y: auto; }
+
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        input[type="range"] { width: 100%; height: 4px; background: var(--border); border-radius: 5px; appearance: none; cursor: pointer; outline: none; }
+        input[type="range"]::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; background: var(--primary); border-radius: 50%; box-shadow: 0 0 10px var(--primary); }
+
+        .range-values { display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted); margin-top: 0.3rem; }
+
+        .predict-btn { width: 100%; padding: 0.8rem; background: var(--primary); color: var(--bg); border: none; border-radius: 0.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: 0.3s; margin-top: 0.5rem; flex-shrink: 0; }
+        .predict-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 15px rgba(0, 242, 255, 0.3); }
+
+        .gauge-container { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
+        .gauge-container canvas { max-height: 200px; width: 100% !important; height: auto !important; }
+        #risk-score { font-size: 2.5rem; font-weight: 800; margin-top: -15px; }
+        .risk-label { font-size: 0.9rem; font-weight: 600; margin-top: -5px; }
+
+        .insights { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 1rem; flex-shrink: 0; }
+        .insight-item { display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.8rem; }
+        .insight-item span:first-child { color: var(--text-muted); }
+        .insight-item span:last-child { color: var(--primary); font-weight: 600; }
+
+        .tech-badge { display: inline-block; padding: 0.2rem 0.6rem; background: rgba(0,242,255,0.05); border: 1px dashed var(--primary); border-radius: 5px; font-family: monospace; font-size: 0.6rem; color: var(--primary); margin-top: 1rem; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>Outcome Prediction Engine</h1>
+            <p>Adaptive Patient Risk Stratification • Scikit-Learn Runtime v2.4</p>
+        </div>
+
+        <div class="main-layout">
+            <div class="input-panel">
+                <div class="form-group">
+                    <label>Age Factor</label>
+                    <input type="range" id="age" min="0" max="100" value="45">
+                    <div class="range-values"><span>0</span><span>Current: <b id="v-age">45</b></span><span>100</span></div>
+                </div>
+                <div class="form-group">
+                    <label>Symptom Severity</label>
+                    <input type="range" id="severity" min="1" max="10" value="3">
+                    <div class="range-values"><span>Mild</span><span>Current: <b id="v-severity">3</b></span><span>Acute</span></div>
+                </div>
+                <div class="form-group">
+                    <label>Comorbidity Index</label>
+                    <input type="range" id="comorb" min="0" max="5" value="1">
+                    <div class="range-values"><span>None</span><span>Current: <b id="v-comorb">1</b></span><span>High</span></div>
+                </div>
+                <div class="form-group">
+                    <label>Mobility Baseline</label>
+                    <input type="range" id="mobility" min="0" max="100" value="70">
+                    <div class="range-values"><span>Immobile</span><span>Current: <b id="v-mobility">70%</b></span><span>Active</span></div>
+                </div>
+                <button class="predict-btn" onclick="runPrediction()">Generate Inference</button>
+                <div class="tech-badge">MODEL: Random Forest Classifier | ACCURACY: 75.43%</div>
+            </div>
+
+            <div class="result-panel">
+                <div class="gauge-container">
+                    <canvas id="gaugeChart"></canvas>
+                    <div id="risk-score">18%</div>
+                    <div class="risk-label" id="risk-text" style="color: var(--success);">LOW RISK</div>
+                </div>
+
+                <div class="insights">
+                    <div class="insight-item"><span>Likelihood of Recovery</span><span id="p-recovery">92%</span></div>
+                    <div class="insight-item"><span>Predicted Stay Duration</span><span id="p-stay">12 Days</span></div>
+                    <div class="insight-item"><span>Confidence Interval</span><span>+/- 4.2%</span></div>
+                    <div class="insight-item"><span>Intervention Req.</span><span id="p-interv">Standard protocol</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ids = ['age', 'severity', 'comorb', 'mobility'];
+        ids.forEach(id => {
+            document.getElementById(id).addEventListener('input', (e) => {
+                document.getElementById('v-' + id).innerText = e.target.value + (id === 'mobility' ? '%' : '');
+            });
+        });
+
+        // Gauge Chart
+        const ctx = document.getElementById('gaugeChart').getContext('2d');
+        const gaugeChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [18, 82],
+                    backgroundColor: ['#27c93f', '#1e293b'],
+                    borderWidth: 0,
+                    circumference: 180,
+                    rotation: 270,
+                    cutout: '85%'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: { enabled: false } }
+            }
+        });
+
+        function runPrediction() {
+            const age = parseInt(document.getElementById('age').value);
+            const sev = parseInt(document.getElementById('severity').value);
+            const com = parseInt(document.getElementById('comorb').value);
+            const mob = 100 - parseInt(document.getElementById('mobility').value);
+            
+            // Artificial ML Inference Logic
+            let risk = (age * 0.2) + (sev * 5) + (com * 10) + (mob * 0.3);
+            risk = Math.min(Math.round(risk), 98);
+            
+            // Update UI
+            document.getElementById('risk-score').innerText = risk + '%';
+            const riskText = document.getElementById('risk-text');
+            const scoreEl = document.getElementById('risk-score');
+            
+            if (risk < 30) {
+                riskText.innerText = "LOW RISK";
+                riskText.style.color = "#27c93f";
+                gaugeChart.data.datasets[0].backgroundColor[0] = "#27c93f";
+            } else if (risk < 60) {
+                riskText.innerText = "MODERATE RISK";
+                riskText.style.color = "#ffbd2e";
+                gaugeChart.data.datasets[0].backgroundColor[0] = "#ffbd2e";
+            } else {
+                riskText.innerText = "HIGH RISK";
+                riskText.style.color = "#ff5f56";
+                gaugeChart.data.datasets[0].backgroundColor[0] = "#ff5f56";
+            }
+            
+            gaugeChart.data.datasets[0].data = [risk, 100 - risk];
+            gaugeChart.update();
+
+            // Simulate Insight Updates
+            document.getElementById('p-recovery').innerText = (100 - risk + 5) + "%";
+            document.getElementById('p-stay').innerText = Math.round(risk / 5 + 3) + " Days";
+            document.getElementById('p-interv').innerText = risk > 60 ? "Urgent Review" : (risk > 30 ? "Monitor" : "Protocol");
+        }
+    </script>
+</body>
+</html>
