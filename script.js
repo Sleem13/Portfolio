@@ -479,12 +479,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 const originalText = btn.innerHTML;
                 
                 // Simulation of "Sending..."
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> TRANSMITTING...';
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> SENDING...';
                 btn.style.pointerEvents = 'none';
                 btn.style.opacity = '0.7';
                 
                 setTimeout(() => {
-                    btn.innerHTML = '<i class="fas fa-check"></i> PROTOCOL SENT';
+                    btn.innerHTML = '<i class="fas fa-check"></i> MESSAGE SENT';
                     btn.style.background = '#27c93f';
                     form.reset();
                     
@@ -501,8 +501,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 6. COUNTER ANIMATION FOR STATS
     try {
-        const stats = document.querySelectorAll('.counter-glow');
-        const observerOptions = { threshold: 0.5 };
+        const counterStats = document.querySelectorAll('.counter-glow');
+        const counterObserverOpts = { threshold: 0.5 };
         
         const updateCount = (el) => {
             const targetStr = el.getAttribute('data-target') || el.innerText;
@@ -540,10 +540,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     statsObserver.unobserve(entry.target);
                 }
             });
-        }, observerOptions);
+        }, counterObserverOpts);
 
-        stats.forEach(stat => {
-            // Save original text to data-target for calculation
+        counterStats.forEach(stat => {
             stat.setAttribute('data-target', stat.innerText);
             stat.innerText = "0" + stat.innerText.replace(/[0-9]/g, '');
             statsObserver.observe(stat);
@@ -686,16 +685,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         });
+
+        // Back-to-top button
+        const backToTop = document.getElementById('back-to-top');
+        if (backToTop) {
+            window.addEventListener('scroll', () => {
+                backToTop.style.opacity = window.pageYOffset > 400 ? '1' : '0';
+                backToTop.style.pointerEvents = window.pageYOffset > 400 ? 'all' : 'none';
+            });
+            backToTop.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
     } catch (e) { console.error("Smooth Scroll Error:", e); }
 
-    // 14. PARALLAX EFFECT ON SECTIONS
+    // 14. PARALLAX EFFECT — hero text layer only (scoped to avoid breaking card tilt)
     try {
+        const heroText = document.querySelector('.hero-text');
         window.addEventListener('scroll', () => {
             const scrolled = window.pageYOffset;
-            document.querySelectorAll('.hero, .section-title, .story-card, .service-card, .metric-card').forEach(el => {
-                const speed = 0.05;
-                el.style.transform = `translateY(${scrolled * speed}px)`;
-            });
+            if (heroText) heroText.style.transform = `translateY(${scrolled * 0.08}px)`;
         });
     } catch (e) { console.error("Parallax Error:", e); }
 
@@ -705,11 +714,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const navLinks = document.querySelectorAll('.nav-links a');
         
         window.addEventListener('scroll', () => {
+            const currentScrollY = window.pageYOffset;
             let current = '';
             sections.forEach(section => {
                 const sectionTop = section.offsetTop;
-                const sectionHeight = section.clientHeight;
-                if (scrolled >= sectionTop - 200) {
+                if (currentScrollY >= sectionTop - 200) {
                     current = section.getAttribute('id');
                 }
             });
