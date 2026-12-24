@@ -19,7 +19,8 @@ Then open http://localhost:8000.
 | Path | Contents |
 | :--- | :--- |
 | `index.html` | Page content |
-| `style.css`, `script.js` | Styling and interactions |
+| `style.css`, `script.js` | Styling and the goniometer |
+| `fonts/` | Self-hosted typefaces (SIL Open Font License) |
 | `assets/` | Project reports, dashboard, certificates and images |
 
 Figures on the site come from the linked reports and repositories. Course and team projects are labelled as such.
