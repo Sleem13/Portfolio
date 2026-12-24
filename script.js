@@ -344,31 +344,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 type: 'iframe',
                 src: 'assets/Body_Performance_Dashboard.html',
                 caption: 'Body Performance Analytics Dashboard'
-            },
-            'hms-project': {
-                type: 'iframe',
-                src: 'assets/HMS_Project_Demo.html',
-                caption: 'HMS | Clinic Management Dashboard'
-            },
-            'patient-predictor': {
-                type: 'iframe',
-                src: 'assets/Patient_Outcome_Demo.html',
-                caption: 'Patient Outcome Predictor | ML Prediction Engine'
-            },
-            'healthcare-dashboard': {
-                type: 'iframe',
-                src: 'assets/Healthcare_Suite_Demo.html',
-                caption: 'Executive Suite | Healthcare Analytics Dashboard'
-            },
-            'sports-rehab': {
-                type: 'iframe',
-                src: 'assets/Sports_Rehab_Demo.html',
-                caption: 'BioRecover | Sports Performance Tracker'
-            },
-            'data-pipeline': {
-                type: 'iframe',
-                src: 'assets/Data_Pipeline_Demo.html',
-                caption: 'Pipeline | ETL Orchestration Monitor'
             }
         };
         
@@ -475,26 +450,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (form) {
             form.addEventListener('submit', (e) => {
                 e.preventDefault();
-                const btn = form.querySelector('.form-submit');
-                const originalText = btn.innerHTML;
-                
-                // Simulation of "Sending..."
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> SENDING...';
-                btn.style.pointerEvents = 'none';
-                btn.style.opacity = '0.7';
-                
-                setTimeout(() => {
-                    btn.innerHTML = '<i class="fas fa-check"></i> MESSAGE SENT';
-                    btn.style.background = '#27c93f';
-                    form.reset();
-                    
-                    setTimeout(() => {
-                        btn.innerHTML = originalText;
-                        btn.style.background = '';
-                        btn.style.pointerEvents = 'all';
-                        btn.style.opacity = '1';
-                    }, 3000);
-                }, 1500);
+                const val = (id) => document.getElementById(id).value.trim();
+                const type = document.getElementById('service-type');
+                const subject = `${type.options[type.selectedIndex].text}: ${val('name')}`;
+                const body = `${val('message')}\n\n${val('name')}\n${val('email')}`;
+                // Static site: hand the message to the visitor's own email app
+                window.location.href = `mailto:muhammadsleem03@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                const note = document.getElementById('form-note');
+                if (note) note.textContent = 'Your email app should open now. If it doesn\'t, write to muhammadsleem03@gmail.com.';
             });
         }
     } catch (e) { console.error("Contact Form Error:", e); }

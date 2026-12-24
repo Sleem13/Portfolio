@@ -2791,3 +2791,19 @@ nav, .marquee, .tagline, .section-title, .metric-label,
     z-index: 9999;
     filter: contrast(150%) brightness(150%);
 }
+
+/* Evidence-based content update */
+.project-visual-figure { padding: 1.5rem; background: #fff; }
+.project-visual-figure img { width: 100%; height: auto; position: relative; z-index: 2; }
+.project-private { color: var(--text-muted); font-size: 0.8rem; }
+.sidebar-card p a, .cert-verify a { color: inherit; overflow-wrap: anywhere; }
+.cert-verify { text-align: center; margin-top: 0.75rem; color: var(--primary); }
+.form-note { margin-top: 1rem; color: var(--text-muted); font-size: 0.9rem; min-height: 1.4em; }
+@media (max-width: 600px) {
+    .challenge-item { flex-wrap: wrap; }
+    .solution-item { flex-wrap: wrap; min-width: 0; }
+    .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .metric-card { padding: 1.25rem 0.75rem; }
+    .metric-value { font-size: 1.8rem; }
+    .hero-btns { flex-wrap: wrap; }
+}
